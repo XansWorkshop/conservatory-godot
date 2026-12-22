@@ -149,12 +149,12 @@ GOTO BEGINBUILD
 :ASKLTO
 ECHO What level of link-time optimization would you like? This trims out dead code paths.
 ECHO [1] for none (instant. No additional optimization).
-ECHO [2] for lite (5+ mins stuck at 100%%, light optimizations).
-ECHO [3] for full (15+ mins stuck at 100%%, complete optimization).
+ECHO [2] for thin (5+ mins stuck at 100%%, generally good optimizations). Recommended.
+ECHO [3] for full (15+ mins stuck at 100%%, best optimization, but not much better than thin).
 CHOICE /c 123 /n
 ECHO.
 if %ERRORLEVEL%==3 SET LTO=full
-if %ERRORLEVEL%==2 SET LTO=lite
+if %ERRORLEVEL%==2 SET LTO=thin
 if %ERRORLEVEL%==1 SET LTO=none
 
 :BEGINBUILD

@@ -17,7 +17,7 @@ The external libraries needed are in here, for the most part, but there is some 
 3. You need Python 3.12.*+ to run this build tool.
 
 ## LIBRARIES
-(THIS IS IN SETUP.BAT, YOU CAN RUN IT TO DO THIS FOR YOU)
+(THE FOLLOWING IS IN SETUP.BAT, YOU CAN RUN IT TO DO THESE STEPS FOR YOU INSTEAD OF DOING THEM YOURSELF)
 1. Go to `misc/scripts`
 1. Run install_accesskit.py
 2. Run install_angle.py
@@ -27,7 +27,8 @@ The external libraries needed are in here, for the most part, but there is some 
 ## BUILDING
 
 1. BUILD_ENGINE.BAT is a wizard, but in general your preferred options are #2 for debug (Debug Build), and #5 for release (Release Build, Memory Tracking).
-2. Double Precision is discouraged (and, as of writing, flat out not supported because you use System.Numerics.Vector3)
+2. When doing a release build, you should generally use thin LTO. Full is better, yes, but not by much and it has a significant increase to build time.
+3. Double Precision is discouraged (and, as of writing, flat out not supported because you use System.Numerics.Vector3)
 
 ## NOTES
 
