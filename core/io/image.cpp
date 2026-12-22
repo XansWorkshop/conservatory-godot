@@ -3947,6 +3947,9 @@ void Image::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("load_svg_from_buffer", "buffer", "scale"), &Image::load_svg_from_buffer, DEFVAL(1.0));
 	ClassDB::bind_method(D_METHOD("load_svg_from_string", "svg_str", "scale"), &Image::load_svg_from_string, DEFVAL(1.0));
 
+	// Added by Xan:
+	ClassDB::bind_method(D_METHOD("load_any_from_buffer", "buffer"), &Image::load_any_from_buffer);
+
 	ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY, "data", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "_set_data", "_get_data");
 
 	BIND_CONSTANT(MAX_WIDTH);
@@ -4561,6 +4564,37 @@ Error Image::_load_from_buffer(const Vector<uint8_t> &p_array, ImageMemLoadFunc 
 	copy_internals_from(image);
 
 	return OK;
+}
+
+// Added by Xan 2026
+Error Image::load_any_from_buffer(const Vector<uint8_t> &p_array) {
+#define XAN_LOAD_IF_AVAILABLE(loader) \
+		if (loader) { \
+			Ref<Image> image = loader(r, buffer_size); \
+			if (image.is_valid()) { \
+				copy_internals_from(image); \
+				return OK; \
+			} \
+		} ((void)0)
+
+	int buffer_size = p_array.size();
+	ERR_FAIL_COND_V(buffer_size == 0, ERR_INVALID_PARAMETER);
+
+	const uint8_t *r = p_array.ptr();
+	// Loosely try to sort these based on which formats are "more likely".
+	// The metric for this is entirely arbitrary and my source is "I made it up".
+	// (More specifically, it's based on what formats *I* use most often).
+	XAN_LOAD_IF_AVAILABLE(_png_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_dds_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_exr_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_bmp_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_tga_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_webp_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_ktx_mem_loader_func);
+	XAN_LOAD_IF_AVAILABLE(_jpg_mem_loader_func);
+	return ERR_PARSE_ERROR;
+
+#undef XAN_LOAD_IF_AVAILABLE // Because good nonstandard entities clean up after themselves.
 }
 
 void Image::average_4_uint8(uint8_t &p_out, const uint8_t &p_a, const uint8_t &p_b, const uint8_t &p_c, const uint8_t &p_d) {
