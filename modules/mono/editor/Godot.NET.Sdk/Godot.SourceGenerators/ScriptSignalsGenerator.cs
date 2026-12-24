@@ -344,7 +344,7 @@ namespace Godot.SourceGenerators
                     source.Append($", @{paramSymbol.Name}");
                 }
 
-                source.Append("]);\n");
+                source.Append(");\n");
                 source.Append("    }\n");
             }
 
