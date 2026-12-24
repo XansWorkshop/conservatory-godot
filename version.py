@@ -1,10 +1,9 @@
 short_name = "godot"
 name = "Godot Engine: Conservatory Edition"
 major = 4
-minor = 7
-patch = 3
+minor = 8
+patch = 1
 status = "rc"
-build = "conservatory_edition"
 module_config = ""
 website = "https://xansworkshop.com/conservatory/blog/site/engine"
-docs = "4.7.3"
+docs = "4.8"

@@ -3,7 +3,7 @@
 > [!NOTE]  
 > This is not the official repository of Godot. Please visit https://godotengine.org or https://github.com/godotengine/godot for the original repo.
 
-This fork of the Godot Engine, **spanning versions 4.4 to 4.7**. It features several changes made specifically for games developed by [Xan's Workshop](https://xansworkshop.com) (in particular, *The Conservatory*).
+This fork of the Godot Engine, **spanning versions 4.4 to 4.8**, features several changes made specifically for games developed by [Xan's Workshop](https://xansworkshop.com) (in particular, *The Conservatory*).
 
 **This repository is not intended for use by the general public for game development.** You are encouraged to use official Godot builds. The features present in this fork of the engine are volatile by nature and no consideration is made for issues that may be experienced by third parties when updates are released.
 
