@@ -33,18 +33,41 @@
 #include "core/object/class_db.h"
 #include "core/variant/typed_array.h"
 
+#ifndef DISABLE_DEPRECATED
 void PhysicsPointQueryParameters3D::set_exclude(const TypedArray<RID> &p_exclude) {
-	parameters.exclude.clear();
+	WARN_DEPRECATED_MSG(R"(The "exclude" property is deprecated, use "filter" and "filter_is_inclusion_list" instead.)");
+	set_filter_is_inclusion_list(false);
+	parameters.filter.clear();
 	for (int i = 0; i < p_exclude.size(); i++) {
-		parameters.exclude.insert(p_exclude[i]);
+		parameters.filter.insert(p_exclude[i]);
 	}
 }
 
 TypedArray<RID> PhysicsPointQueryParameters3D::get_exclude() const {
+	WARN_DEPRECATED_MSG(R"(The "exclude" property is deprecated, use "filter" and "filter_is_inclusion_list" instead.)");
+	ERR_FAIL_COND_V_MSG(is_filter_inclusion_list(), TypedArray<RID>(), "Cannot get exclusion list because the filter is currently inclusive.");
 	TypedArray<RID> ret;
-	ret.resize(parameters.exclude.size());
+	ret.resize(parameters.filter.size());
 	int idx = 0;
-	for (const RID &E : parameters.exclude) {
+	for (const RID &E : parameters.filter) {
+		ret[idx++] = E;
+	}
+	return ret;
+}
+#endif // !DISABLE_DEPRECATED
+
+void PhysicsPointQueryParameters3D::set_filter(const TypedArray<RID> &p_filter) {
+	parameters.filter.clear();
+	for (int i = 0; i < p_filter.size(); i++) {
+		parameters.filter.insert(p_filter[i]);
+	}
+}
+
+TypedArray<RID> PhysicsPointQueryParameters3D::get_filter() const {
+	TypedArray<RID> ret;
+	ret.resize(parameters.filter.size());
+	int idx = 0;
+	for (const RID &E : parameters.filter) {
 		ret[idx++] = E;
 	}
 	return ret;
@@ -57,8 +80,16 @@ void PhysicsPointQueryParameters3D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_collision_mask", "collision_mask"), &PhysicsPointQueryParameters3D::set_collision_mask);
 	ClassDB::bind_method(D_METHOD("get_collision_mask"), &PhysicsPointQueryParameters3D::get_collision_mask);
 
+#ifndef DISABLE_DEPRECATED
 	ClassDB::bind_method(D_METHOD("set_exclude", "exclude"), &PhysicsPointQueryParameters3D::set_exclude);
 	ClassDB::bind_method(D_METHOD("get_exclude"), &PhysicsPointQueryParameters3D::get_exclude);
+#endif // !DISABLE_DEPRECATED
+
+	ClassDB::bind_method(D_METHOD("set_filter", "filter"), &PhysicsPointQueryParameters3D::set_filter);
+	ClassDB::bind_method(D_METHOD("get_filter"), &PhysicsPointQueryParameters3D::get_filter);
+
+	ClassDB::bind_method(D_METHOD("set_filter_is_inclusion_list", "enable"), &PhysicsPointQueryParameters3D::set_filter_is_inclusion_list);
+	ClassDB::bind_method(D_METHOD("is_filter_inclusion_list"), &PhysicsPointQueryParameters3D::is_filter_inclusion_list);
 
 	ClassDB::bind_method(D_METHOD("set_collide_with_bodies", "enable"), &PhysicsPointQueryParameters3D::set_collide_with_bodies);
 	ClassDB::bind_method(D_METHOD("is_collide_with_bodies_enabled"), &PhysicsPointQueryParameters3D::is_collide_with_bodies_enabled);
@@ -68,7 +99,12 @@ void PhysicsPointQueryParameters3D::_bind_methods() {
 
 	ADD_PROPERTY(PropertyInfo(Variant::VECTOR3, "position"), "set_position", "get_position");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "collision_mask", PROPERTY_HINT_LAYERS_3D_PHYSICS), "set_collision_mask", "get_collision_mask");
-	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "exclude", PROPERTY_HINT_ARRAY_TYPE, "RID"), "set_exclude", "get_exclude");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_bodies"), "set_collide_with_bodies", "is_collide_with_bodies_enabled");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_areas"), "set_collide_with_areas", "is_collide_with_areas_enabled");
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "filter_is_inclusion_list"), "set_filter_is_inclusion_list", "is_filter_inclusion_list");
+	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "filter", PROPERTY_HINT_ARRAY_TYPE, "RID"), "set_filter", "get_filter");
+
+#ifndef DISABLE_DEPRECATED
+	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "exclude", PROPERTY_HINT_ARRAY_TYPE, "RID"), "set_exclude", "get_exclude");
+#endif // !DISABLE_DEPRECATED
 }

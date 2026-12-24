@@ -57,10 +57,10 @@ void ShapeCast3D::_notification(int p_what) {
 			}
 
 			if (Object::cast_to<CollisionObject3D>(get_parent())) {
-				if (exclude_parent_body) {
-					exclude.insert(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
+				if (exclude_parent_body != filter_is_inclusion_list) {
+					filter.insert(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
 				} else {
-					exclude.erase(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
+					filter.erase(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
 				}
 			}
 		} break;
@@ -140,6 +140,7 @@ void ShapeCast3D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_closest_collision_safe_fraction"), &ShapeCast3D::get_closest_collision_safe_fraction);
 	ClassDB::bind_method(D_METHOD("get_closest_collision_unsafe_fraction"), &ShapeCast3D::get_closest_collision_unsafe_fraction);
 
+#ifndef DISABLE_DEPRECATED
 	ClassDB::bind_method(D_METHOD("add_exception_rid", "rid"), &ShapeCast3D::add_exception_rid);
 	ClassDB::bind_method(D_METHOD("add_exception", "node"), &ShapeCast3D::add_exception);
 
@@ -147,6 +148,15 @@ void ShapeCast3D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("remove_exception", "node"), &ShapeCast3D::remove_exception);
 
 	ClassDB::bind_method(D_METHOD("clear_exceptions"), &ShapeCast3D::clear_exceptions);
+#endif // !DISABLE_DEPRECATED
+
+	ClassDB::bind_method(D_METHOD("add_rid_to_filter", "rid"), &ShapeCast3D::add_rid_to_filter);
+	ClassDB::bind_method(D_METHOD("add_to_filter", "node"), &ShapeCast3D::add_to_filter);
+
+	ClassDB::bind_method(D_METHOD("remove_rid_from_filter", "rid"), &ShapeCast3D::remove_rid_from_filter);
+	ClassDB::bind_method(D_METHOD("remove_from_filter", "node"), &ShapeCast3D::remove_from_filter);
+
+	ClassDB::bind_method(D_METHOD("clear_filter"), &ShapeCast3D::clear_filter);
 
 	ClassDB::bind_method(D_METHOD("set_collision_mask", "mask"), &ShapeCast3D::set_collision_mask);
 	ClassDB::bind_method(D_METHOD("get_collision_mask"), &ShapeCast3D::get_collision_mask);
@@ -376,10 +386,10 @@ void ShapeCast3D::set_exclude_parent_body(bool p_exclude_parent_body) {
 		return;
 	}
 	if (Object::cast_to<CollisionObject3D>(get_parent())) {
-		if (exclude_parent_body) {
-			exclude.insert(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
+		if (exclude_parent_body != filter_is_inclusion_list) {
+			filter.insert(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
 		} else {
-			exclude.erase(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
+			filter.erase(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
 		}
 	}
 }
@@ -406,7 +416,8 @@ void ShapeCast3D::_update_shapecast_state() {
 	params.transform = gt;
 	params.motion = gt.basis.xform(target_position);
 	params.margin = margin;
-	params.exclude = exclude;
+	params.filter = filter;
+	params.filter_is_inclusion = filter_is_inclusion_list;
 	params.collision_mask = collision_mask;
 	params.collide_with_bodies = collide_with_bodies;
 	params.collide_with_areas = collide_with_areas;
@@ -433,7 +444,11 @@ void ShapeCast3D::_update_shapecast_state() {
 		intersected = dss->rest_info(params, &info);
 		if (intersected) {
 			result.push_back(info);
-			params.exclude.insert(info.rid);
+			if (filter_is_inclusion_list) {
+				params.filter.erase(info.rid);
+			} else {
+				params.filter.insert(info.rid);
+			}
 		}
 	}
 	collided = !result.is_empty();
@@ -443,26 +458,84 @@ void ShapeCast3D::force_shapecast_update() {
 	_update_shapecast_state();
 }
 
+#ifndef DISABLE_DEPRECATED
 void ShapeCast3D::add_exception_rid(const RID &p_rid) {
-	exclude.insert(p_rid);
+	WARN_DEPRECATED_MSG(R"(ShapeCast3D::add_exception_rid is deprecated. Use ShapeCast3D::add_rid_to_filter instead.)");
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot add an exception when the filter is an inclusion list.");
+	filter.insert(p_rid);
 }
 
 void ShapeCast3D::add_exception(RequiredParam<const CollisionObject3D> p_node) {
+	WARN_DEPRECATED_MSG(R"(ShapeCast3D::add_exception is deprecated. Use ShapeCast3D::add_to_filter instead.)");
 	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject3D.");
-	add_exception_rid(node->get_rid());
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot add an exception when the filter is an inclusion list.");
+	filter.insert(node->get_rid());
 }
 
 void ShapeCast3D::remove_exception_rid(const RID &p_rid) {
-	exclude.erase(p_rid);
+	WARN_DEPRECATED_MSG(R"(ShapeCast3D::remove_exception_rid is deprecated. Use ShapeCast3D::remove_rid_from_filter instead.)");
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot remove an exception when the filter is an inclusion list.");
+	filter.erase(p_rid);
 }
 
 void ShapeCast3D::remove_exception(RequiredParam<const CollisionObject3D> p_node) {
+	WARN_DEPRECATED_MSG(R"(ShapeCast3D::remove_exception is deprecated. Use ShapeCast3D::remove_from_filter instead.)");
 	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject3D.");
-	remove_exception_rid(node->get_rid());
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot remove an exception when the filter is an inclusion list.");
+	filter.erase(node->get_rid());
 }
 
 void ShapeCast3D::clear_exceptions() {
-	exclude.clear();
+	WARN_DEPRECATED_MSG(R"(ShapeCast3D::clear_exceptions is deprecated. Use ShapeCast3D::clear_filter instead.)");
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot clear exceptions when the filter is an inclusion list.");
+	filter.clear();
+}
+#endif // !DISABLE_DEPRECATED
+
+void ShapeCast3D::add_rid_to_filter(const RID &p_rid) {
+	filter.insert(p_rid);
+}
+
+void ShapeCast3D::add_to_filter(RequiredParam<const CollisionObject3D> p_node) {
+	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
+	add_rid_to_filter(node->get_rid());
+}
+
+void ShapeCast3D::remove_rid_from_filter(const RID &p_rid) {
+	filter.erase(p_rid);
+}
+
+void ShapeCast3D::remove_from_filter(RequiredParam<const CollisionObject3D> p_node) {
+	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
+	remove_rid_from_filter(node->get_rid());
+}
+
+void ShapeCast3D::clear_filter() {
+	filter.clear();
+}
+
+void ShapeCast3D::set_filter_is_inclusion_list(bool p_enabled) {
+	if (filter_is_inclusion_list == p_enabled) {
+		return;
+	}
+
+	filter_is_inclusion_list = p_enabled;
+
+	if (!is_inside_tree()) {
+		return;
+	}
+
+	if (Object::cast_to<CollisionObject3D>(get_parent())) {
+		if (exclude_parent_body != filter_is_inclusion_list) {
+			filter.insert(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
+		} else {
+			filter.erase(Object::cast_to<CollisionObject3D>(get_parent())->get_rid());
+		}
+	}
+}
+
+bool ShapeCast3D::is_filter_inclusion_list() const {
+	return filter_is_inclusion_list;
 }
 
 void ShapeCast3D::set_collide_with_areas(bool p_clip) {

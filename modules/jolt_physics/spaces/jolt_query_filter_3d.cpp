@@ -35,13 +35,14 @@
 #include "jolt_physics_direct_space_state_3d.h"
 #include "jolt_space_3d.h"
 
-JoltQueryFilter3D::JoltQueryFilter3D(const JoltPhysicsDirectSpaceState3D &p_space_state, uint32_t p_collision_mask, bool p_collide_with_bodies, bool p_collide_with_areas, const HashSet<RID> &p_excluded, bool p_picking) :
+JoltQueryFilter3D::JoltQueryFilter3D(const JoltPhysicsDirectSpaceState3D &p_space_state, uint32_t p_collision_mask, bool p_collide_with_bodies, bool p_collide_with_areas, const HashSet<RID> &p_filtered, bool p_picking, bool p_filter_is_inclusion_list) :
 		space(p_space_state.get_space()),
-		excluded(p_excluded),
+		filtered(p_filtered),
 		collision_mask(p_collision_mask),
 		collide_with_bodies(p_collide_with_bodies),
 		collide_with_areas(p_collide_with_areas),
-		picking(p_picking) {
+		picking(p_picking),
+		filter_is_inclusion_list(p_filter_is_inclusion_list) {
 }
 
 bool JoltQueryFilter3D::ShouldCollide(JPH::BroadPhaseLayer p_broad_phase_layer) const {
@@ -79,5 +80,5 @@ bool JoltQueryFilter3D::ShouldCollide(const JPH::BodyID &p_body_id) const {
 
 bool JoltQueryFilter3D::ShouldCollideLocked(const JPH::Body &p_body) const {
 	JoltObject3D *object = reinterpret_cast<JoltObject3D *>(p_body.GetUserData());
-	return (!picking || object->is_pickable()) && !excluded.has(object->get_rid());
+	return (!picking || object->is_pickable()) && (filtered.has(object->get_rid()) == filter_is_inclusion_list);
 }

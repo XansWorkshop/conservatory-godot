@@ -5584,7 +5584,7 @@ Vector3 Node3DEditorViewport::_get_instance_position(const Point2 &p_pos, Node3D
 	}
 
 	PS3DT::RayParameters ray_params;
-	ray_params.exclude = col_obj_rids_to_exclude;
+	ray_params.filter = col_obj_rids_to_exclude;
 	ray_params.from = world_pos;
 	ray_params.to = world_pos + world_ray * camera->get_far();
 

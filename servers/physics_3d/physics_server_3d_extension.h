@@ -127,7 +127,8 @@ GDVIRTUAL_NATIVE_PTR(PhysicsServer3DExtensionShapeRestInfo)
 class PhysicsDirectSpaceState3DExtension : public PhysicsDirectSpaceState3D {
 	GDCLASS(PhysicsDirectSpaceState3DExtension, PhysicsDirectSpaceState3D);
 
-	thread_local static const HashSet<RID> *exclude;
+	thread_local static const HashSet<RID> *filter;
+	thread_local static bool filter_is_inclusion_list;
 
 protected:
 	static void _bind_methods();
@@ -143,45 +144,51 @@ protected:
 
 public:
 	virtual bool intersect_ray(const PS3DT::RayParameters &p_parameters, PS3DT::RayResult &r_result) override {
-		exclude = &p_parameters.exclude;
+		filter = &p_parameters.filter;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		bool ret = false;
 		GDVIRTUAL_CALL(_intersect_ray, p_parameters.from, p_parameters.to, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.hit_from_inside, p_parameters.hit_back_faces, p_parameters.pick_ray, &r_result, ret);
-		exclude = nullptr;
+		filter = nullptr;
 		return ret;
 	}
 	virtual int intersect_point(const PS3DT::PointParameters &p_parameters, PS3DT::ShapeResult *r_results, int p_result_max) override {
-		exclude = &p_parameters.exclude;
+		filter = &p_parameters.filter;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		int ret = false;
 		GDVIRTUAL_CALL(_intersect_point, p_parameters.position, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, r_results, p_result_max, ret);
-		exclude = nullptr;
+		filter = nullptr;
 		return ret;
 	}
 	virtual int intersect_shape(const PS3DT::ShapeParameters &p_parameters, PS3DT::ShapeResult *r_results, int p_result_max) override {
-		exclude = &p_parameters.exclude;
+		filter = &p_parameters.filter;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		int ret = 0;
 		GDVIRTUAL_CALL(_intersect_shape, p_parameters.shape_rid, p_parameters.transform, p_parameters.motion, p_parameters.margin, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, r_results, p_result_max, ret);
-		exclude = nullptr;
+		filter = nullptr;
 		return ret;
 	}
 	virtual bool cast_motion(const PS3DT::ShapeParameters &p_parameters, real_t &p_closest_safe, real_t &p_closest_unsafe, PS3DT::ShapeRestInfo *r_info = nullptr) override {
-		exclude = &p_parameters.exclude;
+		filter = &p_parameters.filter;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		bool ret = false;
 		GDVIRTUAL_CALL(_cast_motion, p_parameters.shape_rid, p_parameters.transform, p_parameters.motion, p_parameters.margin, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, &p_closest_safe, &p_closest_unsafe, r_info, ret);
-		exclude = nullptr;
+		filter = nullptr;
 		return ret;
 	}
 	virtual bool collide_shape(const PS3DT::ShapeParameters &p_parameters, Vector3 *r_results, int p_result_max, int &r_result_count) override {
-		exclude = &p_parameters.exclude;
+		filter = &p_parameters.filter;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		bool ret = false;
 		GDVIRTUAL_CALL(_collide_shape, p_parameters.shape_rid, p_parameters.transform, p_parameters.motion, p_parameters.margin, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, r_results, p_result_max, &r_result_count, ret);
-		exclude = nullptr;
+		filter = nullptr;
 		return ret;
 	}
 	virtual bool rest_info(const PS3DT::ShapeParameters &p_parameters, PS3DT::ShapeRestInfo *r_info) override {
-		exclude = &p_parameters.exclude;
+		filter = &p_parameters.filter;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		bool ret = false;
 		GDVIRTUAL_CALL(_rest_info, p_parameters.shape_rid, p_parameters.transform, p_parameters.motion, p_parameters.margin, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, r_info, ret);
-		exclude = nullptr;
+		filter = nullptr;
 		return ret;
 	}
 
@@ -389,19 +396,21 @@ public:
 
 	GDVIRTUAL8RC_REQUIRED(bool, _body_test_motion, RID, const Transform3D &, const Vector3 &, real_t, int, bool, bool, GDExtensionPtr<PhysicsServer3DExtensionMotionResult>)
 
-	thread_local static const HashSet<RID> *exclude_bodies;
-	thread_local static const HashSet<ObjectID> *exclude_objects;
+	thread_local static const HashSet<RID> *filter_bodies;
+	thread_local static const HashSet<ObjectID> *filter_objects;
+	thread_local static bool filter_is_inclusion_list;
 
 	bool body_test_motion_is_excluding_body(RID p_body) const;
 	bool body_test_motion_is_excluding_object(ObjectID p_object) const;
 
 	bool body_test_motion(RID p_body, const PS3DT::MotionParameters &p_parameters, PS3DT::MotionResult *r_result = nullptr) override {
 		bool ret = false;
-		exclude_bodies = &p_parameters.exclude_bodies;
-		exclude_objects = &p_parameters.exclude_objects;
+		filter_bodies = &p_parameters.filter_bodies;
+		filter_objects = &p_parameters.filter_objects;
+		filter_is_inclusion_list = p_parameters.filter_is_inclusion;
 		GDVIRTUAL_CALL(_body_test_motion, p_body, p_parameters.from, p_parameters.motion, p_parameters.margin, p_parameters.max_collisions, p_parameters.collide_separation_ray, p_parameters.recovery_as_collision, r_result, ret);
-		exclude_bodies = nullptr;
-		exclude_objects = nullptr;
+		filter_bodies = nullptr;
+		filter_objects = nullptr;
 		return ret;
 	}
 

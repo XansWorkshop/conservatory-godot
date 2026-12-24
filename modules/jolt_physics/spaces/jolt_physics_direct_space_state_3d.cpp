@@ -172,7 +172,7 @@ bool JoltPhysicsDirectSpaceState3D::_cast_motion_impl(const JPH::Shape &p_jolt_s
 	return collided;
 }
 
-bool JoltPhysicsDirectSpaceState3D::_body_motion_recover(const JoltBody3D &p_body, const Transform3D &p_transform, float p_margin, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, Vector3 &r_recovery) const {
+bool JoltPhysicsDirectSpaceState3D::_body_motion_recover(const JoltBody3D &p_body, const Transform3D &p_transform, float p_margin, const HashSet<RID> &p_filtered_bodies, const HashSet<ObjectID> &p_filtered_objects, Vector3 &r_recovery, bool p_filter_is_inclusion_list) const {
 	const JPH::Shape *jolt_shape = p_body.get_jolt_shape();
 
 	const Vector3 com_scaled = to_godot(jolt_shape->GetCenterOfMass());
@@ -183,7 +183,7 @@ bool JoltPhysicsDirectSpaceState3D::_body_motion_recover(const JoltBody3D &p_bod
 
 	const Vector3 &base_offset = transform_com.origin;
 
-	const JoltMotionFilter3D motion_filter(p_body, p_excluded_bodies, p_excluded_objects);
+	const JoltMotionFilter3D motion_filter(p_body, p_filtered_bodies, p_filtered_objects, true, p_filter_is_inclusion_list);
 	JoltQueryCollectorAnyMulti<JPH::CollideShapeCollector, 32> collector;
 
 	bool recovered = false;
@@ -255,11 +255,11 @@ bool JoltPhysicsDirectSpaceState3D::_body_motion_recover(const JoltBody3D &p_bod
 	return recovered;
 }
 
-bool JoltPhysicsDirectSpaceState3D::_body_motion_cast(const JoltBody3D &p_body, const Transform3D &p_transform, const Vector3 &p_scale, const Vector3 &p_motion, bool p_collide_separation_ray, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, real_t &r_safe_fraction, real_t &r_unsafe_fraction) const {
+bool JoltPhysicsDirectSpaceState3D::_body_motion_cast(const JoltBody3D &p_body, const Transform3D &p_transform, const Vector3 &p_scale, const Vector3 &p_motion, bool p_collide_separation_ray, const HashSet<RID> &p_filter_bodies, const HashSet<ObjectID> &p_filter_objects, real_t &r_safe_fraction, real_t &r_unsafe_fraction, bool p_filter_is_inclusion_list) const {
 	const Transform3D body_transform = p_transform.scaled_local(p_scale);
 
 	const JPH::CollideShapeSettings settings;
-	const JoltMotionFilter3D motion_filter(p_body, p_excluded_bodies, p_excluded_objects, p_collide_separation_ray);
+	const JoltMotionFilter3D motion_filter(p_body, p_filter_bodies, p_filter_objects, p_collide_separation_ray, p_filter_is_inclusion_list);
 
 	bool collided = false;
 
@@ -300,7 +300,7 @@ bool JoltPhysicsDirectSpaceState3D::_body_motion_cast(const JoltBody3D &p_body, 
 	return collided;
 }
 
-bool JoltPhysicsDirectSpaceState3D::_body_motion_collide(const JoltBody3D &p_body, const Transform3D &p_transform, const Vector3 &p_motion, float p_margin, int p_max_collisions, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, PS3DT::MotionResult *p_result) const {
+bool JoltPhysicsDirectSpaceState3D::_body_motion_collide(const JoltBody3D &p_body, const Transform3D &p_transform, const Vector3 &p_motion, float p_margin, int p_max_collisions, const HashSet<RID> &p_filter_bodies, const HashSet<ObjectID> &p_filter_objects, bool p_filter_is_inclusion_list, PS3DT::MotionResult *p_result) const {
 	if (p_max_collisions == 0) {
 		return false;
 	}
@@ -316,7 +316,7 @@ bool JoltPhysicsDirectSpaceState3D::_body_motion_collide(const JoltBody3D &p_bod
 
 	const Vector3 &base_offset = transform_com.origin;
 
-	const JoltMotionFilter3D motion_filter(p_body, p_excluded_bodies, p_excluded_objects);
+	const JoltMotionFilter3D motion_filter(p_body, p_filter_bodies, p_filter_objects, true, p_filter_is_inclusion_list);
 	JoltQueryCollectorMotion<JPH::CollideShapeCollector, 32> collector(p_motion, p_margin, p_max_collisions);
 	_collide_shape_motion(jolt_shape, JPH::Vec3::sOne(), to_jolt_r(transform_com), settings, to_jolt_r(base_offset), collector, motion_filter, motion_filter, motion_filter, motion_filter);
 
@@ -454,7 +454,7 @@ bool JoltPhysicsDirectSpaceState3D::intersect_ray(const PS3DT::RayParameters &p_
 
 	space->flush_pending_objects();
 
-	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude, p_parameters.pick_ray);
+	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.filter, p_parameters.pick_ray, p_parameters.filter_is_inclusion);
 
 	const JPH::RVec3 from = to_jolt_r(p_parameters.from);
 	const JPH::RVec3 to = to_jolt_r(p_parameters.to);
@@ -520,7 +520,7 @@ int JoltPhysicsDirectSpaceState3D::intersect_point(const PS3DT::PointParameters 
 
 	space->flush_pending_objects();
 
-	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
+	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.filter, false, p_parameters.filter_is_inclusion);
 	JoltQueryCollectorAnyMulti<JPH::CollidePointCollector, 32> collector(p_result_max);
 	space->get_narrow_phase_query().CollidePoint(to_jolt_r(p_parameters.position), collector, query_filter, query_filter, query_filter);
 
@@ -576,7 +576,7 @@ int JoltPhysicsDirectSpaceState3D::intersect_shape(const PS3DT::ShapeParameters 
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = (float)p_parameters.margin;
 
-	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
+	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.filter, false, p_parameters.filter_is_inclusion);
 
 	// Calculate bounds for query shape and expand by max separation distance
 	JPH::RMat44 jolt_transform_com = to_jolt_r(transform_com);
@@ -650,7 +650,7 @@ bool JoltPhysicsDirectSpaceState3D::cast_motion(const PS3DT::ShapeParameters &p_
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = (float)p_parameters.margin;
 
-	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
+	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.filter, false, p_parameters.filter_is_inclusion);
 	_cast_motion_impl(*jolt_shape, transform_com, scale, p_parameters.motion, JoltProjectSettings::use_enhanced_internal_edge_removal_for_queries, true, settings, query_filter, query_filter, query_filter, JPH::ShapeFilter(), r_closest_safe, r_closest_unsafe);
 
 	return true;
@@ -689,7 +689,7 @@ bool JoltPhysicsDirectSpaceState3D::collide_shape(const PS3DT::ShapeParameters &
 
 	const Vector3 &base_offset = transform_com.origin;
 
-	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
+	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.filter, false, p_parameters.filter_is_inclusion);
 	JoltQueryCollectorAnyMulti<JPH::CollideShapeCollector, 32> collector(p_result_max);
 	_collide_shape_queries(jolt_shape, to_jolt(scale), to_jolt_r(transform_com), settings, to_jolt_r(base_offset), collector, query_filter, query_filter, query_filter);
 
@@ -757,7 +757,7 @@ bool JoltPhysicsDirectSpaceState3D::rest_info(const PS3DT::ShapeParameters &p_pa
 
 	const Vector3 &base_offset = transform_com.origin;
 
-	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
+	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.filter, false, p_parameters.filter_is_inclusion);
 	JoltQueryCollectorClosest<JPH::CollideShapeCollector> collector;
 	_collide_shape_queries(jolt_shape, to_jolt(scale), to_jolt_r(transform_com), settings, to_jolt_r(base_offset), collector, query_filter, query_filter, query_filter);
 
@@ -887,19 +887,19 @@ bool JoltPhysicsDirectSpaceState3D::body_test_motion(const JoltBody3D &p_body, c
 	JoltMath::decompose(transform, scale);
 
 	Vector3 recovery;
-	const bool recovered = _body_motion_recover(p_body, transform, margin, p_parameters.exclude_bodies, p_parameters.exclude_objects, recovery);
+	const bool recovered = _body_motion_recover(p_body, transform, margin, p_parameters.filter_bodies, p_parameters.filter_objects, recovery, p_parameters.filter_is_inclusion);
 
 	transform.origin += recovery;
 
 	real_t safe_fraction = 1.0;
 	real_t unsafe_fraction = 1.0;
 
-	const bool hit = _body_motion_cast(p_body, transform, scale, p_parameters.motion, p_parameters.collide_separation_ray, p_parameters.exclude_bodies, p_parameters.exclude_objects, safe_fraction, unsafe_fraction);
+	const bool hit = _body_motion_cast(p_body, transform, scale, p_parameters.motion, p_parameters.collide_separation_ray, p_parameters.filter_bodies, p_parameters.filter_objects, safe_fraction, unsafe_fraction, p_parameters.filter_is_inclusion);
 
 	bool collided = false;
 
 	if (hit || (recovered && p_parameters.recovery_as_collision)) {
-		collided = _body_motion_collide(p_body, transform.translated(p_parameters.motion * unsafe_fraction), p_parameters.motion, margin, max_collisions, p_parameters.exclude_bodies, p_parameters.exclude_objects, r_result);
+		collided = _body_motion_collide(p_body, transform.translated(p_parameters.motion * unsafe_fraction), p_parameters.motion, margin, max_collisions, p_parameters.filter_bodies, p_parameters.filter_objects, p_parameters.filter_is_inclusion, r_result);
 	}
 
 	if (r_result == nullptr) {

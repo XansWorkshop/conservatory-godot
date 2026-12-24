@@ -131,16 +131,40 @@ void RayCast2D::set_exclude_parent_body(bool p_exclude_parent_body) {
 	}
 
 	if (Object::cast_to<CollisionObject2D>(get_parent())) {
-		if (exclude_parent_body) {
-			exclude.insert(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
+		if (exclude_parent_body != filter_is_inclusion_list) {
+			filter.insert(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
 		} else {
-			exclude.erase(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
+			filter.erase(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
 		}
 	}
 }
 
 bool RayCast2D::get_exclude_parent_body() const {
 	return exclude_parent_body;
+}
+
+void RayCast2D::set_filter_is_inclusion_list(bool p_enabled) {
+	if (filter_is_inclusion_list == p_enabled) {
+		return;
+	}
+
+	filter_is_inclusion_list = p_enabled;
+
+	if (!is_inside_tree()) {
+		return;
+	}
+
+	if (Object::cast_to<CollisionObject2D>(get_parent())) {
+		if (exclude_parent_body != filter_is_inclusion_list) {
+			filter.insert(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
+		} else {
+			filter.erase(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
+		}
+	}
+}
+
+bool RayCast2D::is_filter_inclusion_list() const {
+	return filter_is_inclusion_list;
 }
 
 void RayCast2D::_notification(int p_what) {
@@ -153,10 +177,10 @@ void RayCast2D::_notification(int p_what) {
 			}
 
 			if (Object::cast_to<CollisionObject2D>(get_parent())) {
-				if (exclude_parent_body) {
-					exclude.insert(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
+				if (exclude_parent_body != filter_is_inclusion_list) {
+					filter.insert(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
 				} else {
-					exclude.erase(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
+					filter.erase(Object::cast_to<CollisionObject2D>(get_parent())->get_rid());
 				}
 			}
 		} break;
@@ -204,7 +228,8 @@ void RayCast2D::_update_raycast_state() {
 	PS2DT::RayParameters ray_params;
 	ray_params.from = gt.get_origin();
 	ray_params.to = gt.xform(to);
-	ray_params.exclude = exclude;
+	ray_params.filter = filter;
+	ray_params.filter_is_inclusion = filter_is_inclusion_list;
 	ray_params.collision_mask = collision_mask;
 	ray_params.collide_with_bodies = collide_with_bodies;
 	ray_params.collide_with_areas = collide_with_areas;
@@ -269,31 +294,72 @@ void RayCast2D::force_raycast_update() {
 	_update_raycast_state();
 }
 
+#ifndef DISABLE_DEPRECATED
 void RayCast2D::add_exception_rid(const RID &p_rid) {
-	exclude.insert(p_rid);
+	WARN_DEPRECATED_MSG(R"(RayCast2D::add_exception_rid is deprecated. Use RayCast2D::add_rid_to_filter instead.)");
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot add an exception when the filter is an inclusion list.");
+	filter.insert(p_rid);
 }
 
 void RayCast2D::add_exception(RequiredParam<const CollisionObject2D> p_node) {
+	WARN_DEPRECATED_MSG(R"(RayCast2D::add_exception is deprecated. Use RayCast2D::add_to_filter instead.)");
 	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
-	add_exception_rid(node->get_rid());
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot add an exception when the filter is an inclusion list.");
+	filter.insert(node->get_rid());
 }
 
 void RayCast2D::remove_exception_rid(const RID &p_rid) {
-	exclude.erase(p_rid);
+	WARN_DEPRECATED_MSG(R"(RayCast2D::remove_exception_rid is deprecated. Use RayCast2D::remove_rid_from_filter instead.)");
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot remove an exception when the filter is an inclusion list.");
+	filter.erase(p_rid);
 }
 
 void RayCast2D::remove_exception(RequiredParam<const CollisionObject2D> p_node) {
+	WARN_DEPRECATED_MSG(R"(RayCast2D::remove_exception is deprecated. Use RayCast2D::remove_from_filter instead.)");
 	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
-	remove_exception_rid(node->get_rid());
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot remove an exception when the filter is an inclusion list.");
+	filter.erase(node->get_rid());
 }
 
 void RayCast2D::clear_exceptions() {
-	exclude.clear();
+	WARN_DEPRECATED_MSG(R"(RayCast2D::clear_exceptions is deprecated. Use RayCast2D::clear_filter instead.)");
+	ERR_FAIL_COND_MSG(filter_is_inclusion_list, "Cannot clear exceptions when the filter is an inclusion list.");
+	filter.clear();
 
 	if (exclude_parent_body && is_inside_tree()) {
 		CollisionObject2D *parent = Object::cast_to<CollisionObject2D>(get_parent());
 		if (parent) {
-			exclude.insert(parent->get_rid());
+			filter.insert(parent->get_rid());
+		}
+	}
+}
+#endif // !DISABLE_DEPRECATED
+
+void RayCast2D::add_rid_to_filter(const RID &p_rid) {
+	filter.insert(p_rid);
+}
+
+void RayCast2D::add_to_filter(RequiredParam<const CollisionObject2D> p_node) {
+	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
+	add_rid_to_filter(node->get_rid());
+}
+
+void RayCast2D::remove_rid_from_filter(const RID &p_rid) {
+	filter.erase(p_rid);
+}
+
+void RayCast2D::remove_from_filter(RequiredParam<const CollisionObject2D> p_node) {
+	EXTRACT_PARAM_OR_FAIL_MSG(node, p_node, "The passed Node must be an instance of CollisionObject2D.");
+	remove_rid_from_filter(node->get_rid());
+}
+
+void RayCast2D::clear_filter() {
+	filter.clear();
+
+	if (!filter_is_inclusion_list && exclude_parent_body && is_inside_tree()) {
+		CollisionObject2D *parent = Object::cast_to<CollisionObject2D>(get_parent());
+		if (parent) {
+			filter.insert(parent->get_rid());
 		}
 	}
 }
@@ -338,6 +404,7 @@ void RayCast2D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_collision_point"), &RayCast2D::get_collision_point);
 	ClassDB::bind_method(D_METHOD("get_collision_normal"), &RayCast2D::get_collision_normal);
 
+#ifndef DISABLE_DEPRECATED
 	ClassDB::bind_method(D_METHOD("add_exception_rid", "rid"), &RayCast2D::add_exception_rid);
 	ClassDB::bind_method(D_METHOD("add_exception", "node"), &RayCast2D::add_exception);
 
@@ -345,6 +412,15 @@ void RayCast2D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("remove_exception", "node"), &RayCast2D::remove_exception);
 
 	ClassDB::bind_method(D_METHOD("clear_exceptions"), &RayCast2D::clear_exceptions);
+#endif // !DISABLE_DEPRECATED
+
+	ClassDB::bind_method(D_METHOD("add_rid_to_filter", "rid"), &RayCast2D::add_rid_to_filter);
+	ClassDB::bind_method(D_METHOD("add_to_filter", "node"), &RayCast2D::add_to_filter);
+
+	ClassDB::bind_method(D_METHOD("remove_rid_from_filter", "rid"), &RayCast2D::remove_rid_from_filter);
+	ClassDB::bind_method(D_METHOD("remove_from_filter", "node"), &RayCast2D::remove_from_filter);
+
+	ClassDB::bind_method(D_METHOD("clear_filter"), &RayCast2D::clear_filter);
 
 	ClassDB::bind_method(D_METHOD("set_collision_mask", "mask"), &RayCast2D::set_collision_mask);
 	ClassDB::bind_method(D_METHOD("get_collision_mask"), &RayCast2D::get_collision_mask);
