@@ -49,7 +49,8 @@ class RayCast3D : public Node3D {
 	int collision_face_index = -1;
 
 	Vector3 target_position = Vector3(0, -1, 0);
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
+	bool filter_is_inclusion_list = false;
 
 	uint32_t collision_mask = 1;
 	bool exclude_parent_body = true;
@@ -129,11 +130,22 @@ public:
 	Vector3 get_collision_normal() const;
 	int get_collision_face_index() const;
 
+#ifndef DISABLE_DEPRECATED
 	void add_exception_rid(const RID &p_rid);
 	void add_exception(RequiredParam<const CollisionObject3D> p_node);
 	void remove_exception_rid(const RID &p_rid);
 	void remove_exception(RequiredParam<const CollisionObject3D> p_node);
 	void clear_exceptions();
+#endif // !DISABLE_DEPRECATED
+
+	void add_rid_to_filter(const RID &p_rid);
+	void add_to_filter(RequiredParam<const CollisionObject3D> p_node);
+	void remove_rid_from_filter(const RID &p_rid);
+	void remove_from_filter(RequiredParam<const CollisionObject3D> p_node);
+	void clear_filter();
+
+	void set_filter_is_inclusion_list(bool p_enabled);
+	bool is_filter_inclusion_list() const;
 
 	RayCast3D();
 };

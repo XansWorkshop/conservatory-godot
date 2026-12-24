@@ -33,10 +33,11 @@
 #include "core/object/class_db.h"
 
 bool PhysicsDirectSpaceState3DExtension::is_body_excluded_from_query(const RID &p_body) const {
-	return exclude && exclude->has(p_body);
+	return filter && (filter->has(p_body) != filter_is_inclusion_list);
 }
 
-thread_local const HashSet<RID> *PhysicsDirectSpaceState3DExtension::exclude = nullptr;
+thread_local const HashSet<RID> *PhysicsDirectSpaceState3DExtension::filter = nullptr;
+thread_local bool PhysicsDirectSpaceState3DExtension::filter_is_inclusion_list = false;
 
 void PhysicsDirectSpaceState3DExtension::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_body_excluded_from_query", "body"), &PhysicsDirectSpaceState3DExtension::is_body_excluded_from_query);
@@ -125,15 +126,16 @@ void PhysicsDirectBodyState3DExtension::_bind_methods() {
 PhysicsDirectBodyState3DExtension::PhysicsDirectBodyState3DExtension() {
 }
 
-thread_local const HashSet<RID> *PhysicsServer3DExtension::exclude_bodies = nullptr;
-thread_local const HashSet<ObjectID> *PhysicsServer3DExtension::exclude_objects = nullptr;
+thread_local const HashSet<RID> *PhysicsServer3DExtension::filter_bodies = nullptr;
+thread_local const HashSet<ObjectID> *PhysicsServer3DExtension::filter_objects = nullptr;
+thread_local bool PhysicsServer3DExtension::filter_is_inclusion_list = false;
 
 bool PhysicsServer3DExtension::body_test_motion_is_excluding_body(RID p_body) const {
-	return exclude_bodies && exclude_bodies->has(p_body);
+	return filter_bodies && (filter_bodies->has(p_body) != filter_is_inclusion_list);
 }
 
 bool PhysicsServer3DExtension::body_test_motion_is_excluding_object(ObjectID p_object) const {
-	return exclude_objects && exclude_objects->has(p_object);
+	return filter_objects && (filter_objects->has(p_object) != filter_is_inclusion_list);
 }
 
 void PhysicsServer3DExtension::_bind_methods() {

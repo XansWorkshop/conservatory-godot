@@ -84,9 +84,9 @@ bool CharacterBody2D::move_and_slide() {
 	if (!current_platform_velocity.is_zero_approx()) {
 		PS2DT::MotionParameters parameters(get_global_transform(), current_platform_velocity * delta, margin);
 		parameters.recovery_as_collision = true; // Also report collisions generated only from recovery.
-		parameters.exclude_bodies.insert(platform_rid);
+		parameters.filter_bodies.insert(platform_rid);
 		if (platform_object_id.is_valid()) {
-			parameters.exclude_objects.insert(platform_object_id);
+			parameters.filter_objects.insert(platform_object_id);
 		}
 
 		PS2DT::MotionResult floor_result;

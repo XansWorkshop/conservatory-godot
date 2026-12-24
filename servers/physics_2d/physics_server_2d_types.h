@@ -40,11 +40,12 @@ namespace PhysicsServer2DTypes {
 struct RayParameters {
 	Vector2 from;
 	Vector2 to;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = UINT32_MAX;
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
+	bool filter_is_inclusion = false;
 
 	bool hit_from_inside = false;
 };
@@ -100,11 +101,12 @@ GODOT_POP_IGNORE_DEPRECATION()
 struct PointParameters {
 	Vector2 position;
 	ObjectID canvas_instance_id;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = UINT32_MAX;
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
+	bool filter_is_inclusion = false;
 
 	bool pick_point = false;
 };
@@ -114,11 +116,12 @@ struct ShapeParameters {
 	Transform2D transform;
 	Vector2 motion;
 	real_t margin = 0.0;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = UINT32_MAX;
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
+	bool filter_is_inclusion = false;
 };
 
 struct ShapeRestInfo {
@@ -135,9 +138,10 @@ struct MotionParameters {
 	Vector2 motion;
 	real_t margin = 0.08;
 	bool collide_separation_ray = false;
-	HashSet<RID> exclude_bodies;
-	HashSet<ObjectID> exclude_objects;
+	HashSet<RID> filter_bodies;
+	HashSet<ObjectID> filter_objects;
 	bool recovery_as_collision = false;
+	bool filter_is_inclusion = false;
 
 	MotionParameters() {}
 

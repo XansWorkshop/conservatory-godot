@@ -40,12 +40,12 @@ namespace PhysicsServer3DTypes {
 struct RayParameters {
 	Vector3 from;
 	Vector3 to;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = UINT32_MAX;
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
-	bool exclude_is_actually_include = false;
+	bool filter_is_inclusion = false;
 
 	bool hit_from_inside = false;
 	bool hit_back_faces = true;
@@ -104,12 +104,12 @@ GODOT_POP_IGNORE_DEPRECATION()
 
 struct PointParameters {
 	Vector3 position;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = UINT32_MAX;
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
-	bool exclude_is_actually_include = false;
+	bool filter_is_inclusion = false;
 };
 
 struct ShapeParameters {
@@ -117,12 +117,12 @@ struct ShapeParameters {
 	Transform3D transform;
 	Vector3 motion;
 	real_t margin = 0.0;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = UINT32_MAX;
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
-	bool exclude_is_actually_include = false;
+	bool filter_is_inclusion = false;
 };
 
 struct ShapeRestInfo {
@@ -140,9 +140,10 @@ struct MotionParameters {
 	real_t margin = 0.001;
 	int max_collisions = 1;
 	bool collide_separation_ray = false;
-	HashSet<RID> exclude_bodies;
-	HashSet<ObjectID> exclude_objects;
+	HashSet<RID> filter_bodies;
+	HashSet<ObjectID> filter_objects;
 	bool recovery_as_collision = false;
+	bool filter_is_inclusion = false;
 
 	MotionParameters() {}
 

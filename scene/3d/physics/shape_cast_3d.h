@@ -49,12 +49,13 @@ class ShapeCast3D : public Node3D {
 	RID shape_rid;
 	Vector3 target_position = Vector3(0, -1, 0);
 
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	real_t margin = 0.0;
 	uint32_t collision_mask = 1;
 	bool exclude_parent_body = true;
 	bool collide_with_areas = false;
 	bool collide_with_bodies = true;
+	bool filter_is_inclusion_list = false;
 
 	Ref<Material> debug_material;
 	Color debug_shape_custom_color = Color(0.0, 0.0, 0.0);
@@ -137,11 +138,22 @@ public:
 	void force_shapecast_update();
 	bool is_colliding() const;
 
+#ifndef DISABLE_DEPRECATED
 	void add_exception_rid(const RID &p_rid);
 	void add_exception(RequiredParam<const CollisionObject3D> p_node);
 	void remove_exception_rid(const RID &p_rid);
 	void remove_exception(RequiredParam<const CollisionObject3D> p_node);
 	void clear_exceptions();
+#endif // !DISABLE_DEPRECATED
+
+	void add_rid_to_filter(const RID &p_rid);
+	void add_to_filter(RequiredParam<const CollisionObject3D> p_node);
+	void remove_rid_from_filter(const RID &p_rid);
+	void remove_from_filter(RequiredParam<const CollisionObject3D> p_node);
+	void clear_filter();
+
+	void set_filter_is_inclusion_list(bool p_enabled);
+	bool is_filter_inclusion_list() const;
 
 	virtual PackedStringArray get_configuration_warnings() const override;
 

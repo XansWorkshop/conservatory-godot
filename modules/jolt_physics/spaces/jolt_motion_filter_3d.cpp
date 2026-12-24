@@ -38,12 +38,13 @@
 #include "jolt_broad_phase_layer.h"
 #include "jolt_space_3d.h"
 
-JoltMotionFilter3D::JoltMotionFilter3D(const JoltBody3D &p_body, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, bool p_collide_separation_ray) :
+JoltMotionFilter3D::JoltMotionFilter3D(const JoltBody3D &p_body, const HashSet<RID> &p_filtered_bodies, const HashSet<ObjectID> &p_filtered_objects, bool p_collide_separation_ray, bool p_filter_is_inclusion_list) :
 		body_self(p_body),
 		space(*body_self.get_space()),
-		excluded_bodies(p_excluded_bodies),
-		excluded_objects(p_excluded_objects),
-		collide_separation_ray(p_collide_separation_ray) {
+		filtered_bodies(p_filtered_bodies),
+		filtered_objects(p_filtered_objects),
+		collide_separation_ray(p_collide_separation_ray),
+		filter_is_inclusion_list(p_filter_is_inclusion_list) {
 }
 
 bool JoltMotionFilter3D::ShouldCollide(JPH::BroadPhaseLayer p_broad_phase_layer) const {
@@ -85,7 +86,7 @@ bool JoltMotionFilter3D::ShouldCollideLocked(const JPH::Body &p_jolt_body) const
 	}
 
 	const JoltObject3D *object = reinterpret_cast<const JoltObject3D *>(p_jolt_body.GetUserData());
-	if (excluded_objects.has(object->get_instance_id()) || excluded_bodies.has(object->get_rid())) {
+	if ((filtered_objects.has(object->get_instance_id()) != filter_is_inclusion_list) || (filtered_bodies.has(object->get_rid())) != filter_is_inclusion_list) {
 		return false;
 	}
 

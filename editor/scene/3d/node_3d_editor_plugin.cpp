@@ -2257,7 +2257,7 @@ void Node3DEditor::_snap_selected_nodes_to_floor() {
 			PS3DT::RayParameters ray_params;
 			ray_params.from = from;
 			ray_params.to = to;
-			ray_params.exclude = excluded;
+			ray_params.filter = excluded;
 
 			if (ss->intersect_ray(ray_params, result)) {
 				snapped_to_floor = true;
@@ -2280,7 +2280,7 @@ void Node3DEditor::_snap_selected_nodes_to_floor() {
 				PS3DT::RayParameters ray_params;
 				ray_params.from = from;
 				ray_params.to = to;
-				ray_params.exclude = excluded;
+				ray_params.filter = excluded;
 
 				if (ss->intersect_ray(ray_params, result)) {
 					Vector3 position_offset = d["position_offset"];

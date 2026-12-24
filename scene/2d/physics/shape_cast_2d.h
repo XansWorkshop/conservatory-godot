@@ -45,12 +45,13 @@ class ShapeCast2D : public Node2D {
 	RID shape_rid;
 	Vector2 target_position = Vector2(0, 50);
 
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	real_t margin = 0.0;
 	uint32_t collision_mask = 1;
 	bool exclude_parent_body = true;
 	bool collide_with_areas = false;
 	bool collide_with_bodies = true;
+	bool filter_is_inclusion_list = false;
 
 	// Result
 	int max_results = 32;
@@ -111,11 +112,22 @@ public:
 	real_t get_closest_collision_safe_fraction() const;
 	real_t get_closest_collision_unsafe_fraction() const;
 
+#ifndef DISABLE_DEPRECATED
 	void add_exception_rid(const RID &p_rid);
 	void add_exception(RequiredParam<const CollisionObject2D> p_node);
 	void remove_exception_rid(const RID &p_rid);
 	void remove_exception(RequiredParam<const CollisionObject2D> p_node);
 	void clear_exceptions();
+#endif // !DISABLE_DEPRECATED
+
+	void add_rid_to_filter(const RID &p_rid);
+	void add_to_filter(RequiredParam<const CollisionObject2D> p_node);
+	void remove_rid_from_filter(const RID &p_rid);
+	void remove_from_filter(RequiredParam<const CollisionObject2D> p_node);
+	void clear_filter();
+
+	void set_filter_is_inclusion_list(bool p_enabled);
+	bool is_filter_inclusion_list() const;
 
 	PackedStringArray get_configuration_warnings() const override;
 

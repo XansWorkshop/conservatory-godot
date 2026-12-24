@@ -1577,7 +1577,7 @@ void RuntimeNodeSelect::_find_3d_items_at_pos(const Point2 &p_pos, Vector<Debugg
 	ray_params.to = to;
 	ray_params.collide_with_areas = true;
 	while (true) {
-		ray_params.exclude = excluded;
+		ray_params.filter = excluded;
 		if (ss->intersect_ray(ray_params, result)) {
 			DebuggerHelpers::SelectResult res;
 			res.item = result.collider_id.is_valid() ? ObjectDB::get_instance<Node>(result.collider_id) : nullptr;

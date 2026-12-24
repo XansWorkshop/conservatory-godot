@@ -101,9 +101,9 @@ bool CharacterBody3D::move_and_slide() {
 		PS3DT::MotionParameters parameters(get_global_transform(), current_platform_velocity * delta, margin);
 		parameters.recovery_as_collision = true; // Also report collisions generated only from recovery.
 
-		parameters.exclude_bodies.insert(platform_rid);
+		parameters.filter_bodies.insert(platform_rid);
 		if (platform_object_id.is_valid()) {
-			parameters.exclude_objects.insert(platform_object_id);
+			parameters.filter_objects.insert(platform_object_id);
 		}
 
 		PS3DT::MotionResult floor_result;

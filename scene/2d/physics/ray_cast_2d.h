@@ -44,9 +44,10 @@ class RayCast2D : public Node2D {
 	int against_shape = 0;
 	Vector2 collision_point;
 	Vector2 collision_normal;
-	HashSet<RID> exclude;
+	HashSet<RID> filter;
 	uint32_t collision_mask = 1;
 	bool exclude_parent_body = true;
+	bool filter_is_inclusion_list = false;
 
 	Vector2 target_position = Vector2(0, 50);
 
@@ -96,11 +97,22 @@ public:
 	Vector2 get_collision_point() const;
 	Vector2 get_collision_normal() const;
 
+#ifndef DISABLE_DEPRECATED
 	void add_exception_rid(const RID &p_rid);
 	void add_exception(RequiredParam<const CollisionObject2D> p_node);
 	void remove_exception_rid(const RID &p_rid);
 	void remove_exception(RequiredParam<const CollisionObject2D> p_node);
 	void clear_exceptions();
+#endif // !DISABLE_DEPRECATED
+
+	void add_rid_to_filter(const RID &p_rid);
+	void add_to_filter(RequiredParam<const CollisionObject2D> p_node);
+	void remove_rid_from_filter(const RID &p_rid);
+	void remove_from_filter(RequiredParam<const CollisionObject2D> p_node);
+	void clear_filter();
+
+	void set_filter_is_inclusion_list(bool p_enabled);
+	bool is_filter_inclusion_list() const;
 
 	RayCast2D();
 };

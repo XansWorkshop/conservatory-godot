@@ -74,7 +74,7 @@ int GodotPhysicsDirectSpaceState2D::intersect_point(const PS2DT::PointParameters
 			continue;
 		}
 
-		if (p_parameters.exclude.has(space->intersection_query_results[i]->get_self())) {
+		if (p_parameters.filter.has(space->intersection_query_results[i]->get_self()) != p_parameters.filter_is_inclusion) {
 			continue;
 		}
 
@@ -136,7 +136,7 @@ bool GodotPhysicsDirectSpaceState2D::intersect_ray(const PS2DT::RayParameters &p
 			continue;
 		}
 
-		if (p_parameters.exclude.has(space->intersection_query_results[i]->get_self())) {
+		if (p_parameters.filter.has(space->intersection_query_results[i]->get_self()) != p_parameters.filter_is_inclusion) {
 			continue;
 		}
 
@@ -224,7 +224,7 @@ int GodotPhysicsDirectSpaceState2D::intersect_shape(const PS2DT::ShapeParameters
 			continue;
 		}
 
-		if (p_parameters.exclude.has(space->intersection_query_results[i]->get_self())) {
+		if (p_parameters.filter.has(space->intersection_query_results[i]->get_self()) != p_parameters.filter_is_inclusion) {
 			continue;
 		}
 
@@ -263,7 +263,7 @@ bool GodotPhysicsDirectSpaceState2D::cast_motion(const PS2DT::ShapeParameters &p
 			continue;
 		}
 
-		if (p_parameters.exclude.has(space->intersection_query_results[i]->get_self())) {
+		if (p_parameters.filter.has(space->intersection_query_results[i]->get_self()) != p_parameters.filter_is_inclusion) {
 			continue; //ignore excluded
 		}
 
@@ -361,7 +361,7 @@ bool GodotPhysicsDirectSpaceState2D::collide_shape(const PS2DT::ShapeParameters 
 
 		const GodotCollisionObject2D *col_obj = space->intersection_query_results[i];
 
-		if (p_parameters.exclude.has(col_obj->get_self())) {
+		if (p_parameters.filter.has(col_obj->get_self()) != p_parameters.filter_is_inclusion) {
 			continue;
 		}
 
@@ -455,7 +455,7 @@ bool GodotPhysicsDirectSpaceState2D::rest_info(const PS2DT::ShapeParameters &p_p
 
 		const GodotCollisionObject2D *col_obj = space->intersection_query_results[i];
 
-		if (p_parameters.exclude.has(col_obj->get_self())) {
+		if (p_parameters.filter.has(col_obj->get_self()) != p_parameters.filter_is_inclusion) {
 			continue;
 		}
 
@@ -616,10 +616,10 @@ bool GodotSpace2D::test_body_motion(GodotBody2D *p_body, const PS2DT::MotionPara
 
 				for (int i = 0; i < amount; i++) {
 					const GodotCollisionObject2D *col_obj = intersection_query_results[i];
-					if (p_parameters.exclude_bodies.has(col_obj->get_self())) {
+					if (p_parameters.filter_bodies.has(col_obj->get_self()) != p_parameters.filter_is_inclusion) {
 						continue;
 					}
-					if (p_parameters.exclude_objects.has(col_obj->get_instance_id())) {
+					if (p_parameters.filter_objects.has(col_obj->get_instance_id()) != p_parameters.filter_is_inclusion) {
 						continue;
 					}
 
@@ -761,10 +761,10 @@ bool GodotSpace2D::test_body_motion(GodotBody2D *p_body, const PS2DT::MotionPara
 
 			for (int i = 0; i < amount; i++) {
 				const GodotCollisionObject2D *col_obj = intersection_query_results[i];
-				if (p_parameters.exclude_bodies.has(col_obj->get_self())) {
+				if (p_parameters.filter_bodies.has(col_obj->get_self()) != p_parameters.filter_is_inclusion) {
 					continue;
 				}
-				if (p_parameters.exclude_objects.has(col_obj->get_instance_id())) {
+				if (p_parameters.filter_objects.has(col_obj->get_instance_id()) != p_parameters.filter_is_inclusion) {
 					continue;
 				}
 
@@ -909,10 +909,10 @@ bool GodotSpace2D::test_body_motion(GodotBody2D *p_body, const PS2DT::MotionPara
 
 			for (int i = 0; i < amount; i++) {
 				const GodotCollisionObject2D *col_obj = intersection_query_results[i];
-				if (p_parameters.exclude_bodies.has(col_obj->get_self())) {
+				if (p_parameters.filter_bodies.has(col_obj->get_self()) != p_parameters.filter_is_inclusion) {
 					continue;
 				}
-				if (p_parameters.exclude_objects.has(col_obj->get_instance_id())) {
+				if (p_parameters.filter_objects.has(col_obj->get_instance_id()) != p_parameters.filter_is_inclusion) {
 					continue;
 				}
 

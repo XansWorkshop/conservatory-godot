@@ -478,7 +478,7 @@ real_t VehicleBody3D::_ray_cast(int p_idx, PhysicsDirectBodyState3D *s) {
 	PS3DT::RayParameters ray_params;
 	ray_params.from = source;
 	ray_params.to = target;
-	ray_params.exclude = exclude;
+	ray_params.filter = exclude;
 	ray_params.collision_mask = get_collision_mask();
 
 	wheel.m_raycastInfo.m_groundObject = nullptr;

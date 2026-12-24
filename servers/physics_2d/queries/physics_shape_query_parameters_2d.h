@@ -74,6 +74,14 @@ public:
 	void set_collide_with_areas(bool p_enable) { parameters.collide_with_areas = p_enable; }
 	bool is_collide_with_areas_enabled() const { return parameters.collide_with_areas; }
 
+	void set_filter_is_inclusion_list(bool p_enable) { parameters.filter_is_inclusion = p_enable; }
+	bool is_filter_inclusion_list() const { return parameters.filter_is_inclusion; }
+
+	void set_filter(const TypedArray<RID> &p_filter);
+	TypedArray<RID> get_filter() const;
+
+#ifndef DISABLE_DEPRECATED
 	void set_exclude(const TypedArray<RID> &p_exclude);
 	TypedArray<RID> get_exclude() const;
+#endif // !DISABLE_DEPRECATED
 };

@@ -45,7 +45,7 @@ protected:
 	static void _bind_methods();
 
 public:
-	static Ref<PhysicsRayQueryParameters2D> create(Vector2 p_from, Vector2 p_to, uint32_t p_mask, const TypedArray<RID> &p_exclude);
+	static Ref<PhysicsRayQueryParameters2D> create(Vector2 p_from, Vector2 p_to, uint32_t p_mask, const TypedArray<RID> &p_exclude, bool p_is_inclusion);
 	const PS2DT::RayParameters &get_parameters() const { return parameters; }
 
 	void set_from(const Vector2 &p_from) { parameters.from = p_from; }
@@ -66,6 +66,14 @@ public:
 	void set_hit_from_inside(bool p_enable) { parameters.hit_from_inside = p_enable; }
 	bool is_hit_from_inside_enabled() const { return parameters.hit_from_inside; }
 
+	void set_filter_is_inclusion_list(bool p_enable) { parameters.filter_is_inclusion = p_enable; }
+	bool is_filter_inclusion_list() const { return parameters.filter_is_inclusion; }
+
+	void set_filter(const TypedArray<RID> &p_filter);
+	TypedArray<RID> get_filter() const;
+
+#ifndef DISABLE_DEPRECATED
 	void set_exclude(const TypedArray<RID> &p_exclude);
 	TypedArray<RID> get_exclude() const;
+#endif // !DISABLE_DEPRECATED
 };

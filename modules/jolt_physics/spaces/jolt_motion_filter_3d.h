@@ -53,12 +53,13 @@ class JoltMotionFilter3D final
 		  public JPH::ShapeFilter {
 	const JoltBody3D &body_self;
 	const JoltSpace3D &space;
-	const HashSet<RID> &excluded_bodies;
-	const HashSet<ObjectID> &excluded_objects;
+	const HashSet<RID> &filtered_bodies;
+	const HashSet<ObjectID> &filtered_objects;
 	bool collide_separation_ray = false;
+	bool filter_is_inclusion_list = false;
 
 public:
-	explicit JoltMotionFilter3D(const JoltBody3D &p_body, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, bool p_collide_separation_ray = true);
+	explicit JoltMotionFilter3D(const JoltBody3D &p_body, const HashSet<RID> &p_filtered_bodies, const HashSet<ObjectID> &p_filtered_objects, bool p_collide_separation_ray = true, bool p_filter_is_inclusion_list = false);
 
 	virtual bool ShouldCollide(JPH::BroadPhaseLayer p_broad_phase_layer) const override;
 	virtual bool ShouldCollide(JPH::ObjectLayer p_object_layer) const override;
