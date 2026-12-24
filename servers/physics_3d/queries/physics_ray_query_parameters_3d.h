@@ -66,6 +66,10 @@ public:
 	void set_hit_back_faces(bool p_enable) { parameters.hit_back_faces = p_enable; }
 	bool is_hit_back_faces_enabled() const { return parameters.hit_back_faces; }
 
+	void set_exclude_is_actually_include(bool p_enable) { parameters.exclude_is_actually_include = p_enable; }
+	bool is_exclude_actually_include() const { return parameters.exclude_is_actually_include; }
+
 	void set_exclude(const TypedArray<RID> &p_exclude);
 	TypedArray<RID> get_exclude() const;
+
 };

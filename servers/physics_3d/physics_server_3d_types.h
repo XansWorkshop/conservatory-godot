@@ -45,6 +45,7 @@ struct RayParameters {
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
+	bool exclude_is_actually_include = false;
 
 	bool hit_from_inside = false;
 	bool hit_back_faces = true;
@@ -108,6 +109,7 @@ struct PointParameters {
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
+	bool exclude_is_actually_include = false;
 };
 
 struct ShapeParameters {
@@ -120,6 +122,7 @@ struct ShapeParameters {
 
 	bool collide_with_bodies = true;
 	bool collide_with_areas = false;
+	bool exclude_is_actually_include = false;
 };
 
 struct ShapeRestInfo {
