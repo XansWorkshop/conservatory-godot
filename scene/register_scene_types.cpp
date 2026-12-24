@@ -386,16 +386,7 @@
 #endif // PHYSICS_3D_DISABLED
 
 // Xan's Stuff (Late)
-#ifndef PHYSICS_3D_DISABLED
-#include "scene/3d/physics/ray_cast_result.h"
-#include "scene/3d/physics/ray_cast_3d_direct.h"
-#include "scene/3d/physics/shape_cast_result.h"
-#include "scene/3d/physics/shape_cast_3d_direct.h"
-#include "scene/3d/physics/point_query_result.h"
-#include "scene/3d/physics/point_query_3d_direct.h"
-#include "scene/3d/physics/shape_query_result.h"
-#include "scene/3d/physics/shape_query_3d_direct.h"
-
+#ifndef _3D_DISABLED
 #include "thirdparty/xanstools/mesh_direct_access.h"
 #endif
 
@@ -786,15 +777,6 @@ void register_scene_types() {
 	GDREGISTER_CLASS(RayCast3D);
 	GDREGISTER_CLASS(ShapeCast3D);
 
-	// Xan's Additions
-	GDREGISTER_CLASS(RayCast3DDirect);
-	GDREGISTER_CLASS(RayCastResult);
-	GDREGISTER_CLASS(ShapeCast3DDirect);
-	GDREGISTER_CLASS(ShapeCastResult);
-	GDREGISTER_CLASS(PointQuery3DDirect);
-	GDREGISTER_CLASS(PointQueryResult);
-	GDREGISTER_CLASS(ShapeQuery3DDirect);
-	GDREGISTER_CLASS(ShapeQueryResult);
 #endif // PHYSICS_3D_DISABLED
 
 	// Xan's Additions:
