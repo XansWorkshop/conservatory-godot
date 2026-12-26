@@ -105,7 +105,6 @@ void PhysicsPointQueryParameters2D::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "collision_mask", PROPERTY_HINT_LAYERS_2D_PHYSICS), "set_collision_mask", "get_collision_mask");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_bodies"), "set_collide_with_bodies", "is_collide_with_bodies_enabled");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_areas"), "set_collide_with_areas", "is_collide_with_areas_enabled");
-	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_areas"), "set_collide_with_areas", "is_collide_with_areas_enabled");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "filter_is_inclusion_list"), "set_filter_is_inclusion_list", "is_filter_inclusion_list");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "filter", PROPERTY_HINT_ARRAY_TYPE, "RID"), "set_filter", "get_filter");
 
